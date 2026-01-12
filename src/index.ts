@@ -4,6 +4,8 @@ import crypto from "crypto";
 
 const app = express();
 
+app.use(express.static("public"));
+
 // IMPORTANT: raw body for webhook verification
 app.use(
   "/github/webhook",

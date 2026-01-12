@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+  <body>
+    <h2>Link Solana Wallet</h2>
+    <button id="connect">Connect Wallet</button>
+
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const github = params.get("github");
+
+      document.getElementById("connect").onclick = async () => {
+        if (!window.solana?.isPhantom) {
+          alert("Install Phantom");
+          return;
+        }
+
+        const resp = await window.solana.connect();
+        const publicKey = resp.publicKey.toString();
+
+        const message = `Link wallet to GitHub: ${github}`;
+        const encoded = new TextEncoder().encode(message);
+
+        const { signature } = await window.solana.signMessage(encoded, "utf8");
+
+        await fetch("/link-wallet", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            github,
+            publicKey,
+            message,
+            signature: Array.from(signature),
+          }),
+        });
+
+        alert("✅ Wallet linked");
+      };
+    </script>
+  </body>
+</html>
